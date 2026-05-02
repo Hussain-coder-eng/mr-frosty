@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mr. Frosty's Ice Cream</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --green-starbucks: #0057a8;
+      --green-accent: #0071ce;
+      --green-house: #0d2240;
+      --green-uplift: #1a3a6b;
+      --green-light: #cde4f7;
+      --gold: #cba258;
+      --neutral-warm: #f2f0eb;
+      --ceramic: #edebe9;
+      --white: #ffffff;
+      --text-black: rgba(0,0,0,0.87);
+      --text-black-soft: rgba(0,0,0,0.58);
+      --text-white: rgba(255,255,255,1);
+      --text-white-soft: rgba(255,255,255,0.70);
+      --card-shadow: 0 0 0.5px rgba(0,0,0,0.14), 0 1px 1px rgba(0,0,0,0.24);
+      --nav-shadow: 0 1px 3px rgba(0,0,0,0.1), 0 2px 2px rgba(0,0,0,0.06), 0 0 2px rgba(0,0,0,0.07);
+      --font: 'Manrope', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      --font-serif: 'Lora', 'Iowan Old Style', Georgia, serif;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      background: var(--neutral-warm);
+      color: var(--text-black);
+      letter-spacing: -0.01em;
+      overflow-x: hidden;
+    }
+    #root { min-height: 100vh; }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+/* ─── SVG PLACEHOLDER ─── */
+function ImgPlaceholder({ label, width = "100%", height = "100%", style = {} }) {
+  const id = React.useId().replace(/:/g, "");
+  return (
+    <svg width={width} height={height} style={{ display: "block", ...style }} xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id={id} patternUnits="userSpaceOnUse" width="24" height="24" patternTransform="rotate(45)">
+          <rect width="24" height="24" fill="#c8c0b0" />
+          <rect width="12" height="24" fill="#bfb8a8" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill={`url(#${id})`} />
+      <text
+        x="50%" y="50%" dominantBaseline="middle" textAnchor="middle"
+        fontFamily="monospace" fontSize="13" fill="rgba(255,255,255,0.7)" letterSpacing="0"
+        style={{ userSelect: "none" }}
+      >{label}</text>
+    </svg>
+  );
+}
+
+/* ─── NAV ─── */
+function Nav() {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const fn = () => setScrolled(window.scrollY > 10);
+    window.addEventListener("scroll", fn);
+    return () => window.removeEventListener("scroll", fn);
+  }, []);
+  const navStyle = {
+    position: "fixed", top: 0, left: 0, right: 0, zIndex: 100,
+    background: "var(--white)",
+    boxShadow: scrolled ? "var(--nav-shadow)" : "none",
+    transition: "box-shadow 0.3s ease",
+    height: 72,
+    display: "flex", alignItems: "center",
+    padding: "0 40px",
+    justifyContent: "space-between",
+  };
+  const logoStyle = {
+    fontFamily: "var(--font)",
+    fontSize: 22, fontWeight: 800,
+    color: "var(--green-starbucks)",
+    letterSpacing: "-0.03em",
+    textDecoration: "none",
+  };
+  const linksStyle = {
+    display: "flex", gap: 32, listStyle: "none",
+  };
+  const linkStyle = {
+    fontWeight: 600, fontSize: 14,
+    color: "var(--text-black)",
+    textDecoration: "none",
+    letterSpacing: "-0.01em",
+    transition: "color 0.15s",
+  };
+  const ctaStyle = {
+    background: "var(--green-accent)", color: "var(--white)",
+    border: "1px solid var(--green-accent)",
+    borderRadius: 50, padding: "8px 20px",
+    fontFamily: "var(--font)", fontSize: 14, fontWeight: 600,
+    cursor: "pointer", letterSpacing: "-0.01em",
+    transition: "transform 0.2s ease",
+    textDecoration: "none",
+    display: "inline-flex", alignItems: "center",
+  };
+  return (
+    <nav style={navStyle}>
+      <a href="#" style={logoStyle}>Mr. Frosty's ❄</a>
+      <ul style={linksStyle}>
+        {[["#slideshow","Our Story"],["#menu","Menu"],["#contact","Book Us"]].map(([href, label]) => (
+          <li key={href}>
+            <a href={href} style={linkStyle}
+              onMouseEnter={e => e.target.style.color = "var(--green-accent)"}
+              onMouseLeave={e => e.target.style.color = "var(--text-black)"}
+            >{label}</a>
+          </li>
+        ))}
+      </ul>
+      <a href="#contact" style={ctaStyle}
+        onMouseEnter={e => e.currentTarget.style.transform = "scale(1.02)"}
+        onMouseLeave={e => e.currentTarget.style.transform = "scale(1)"}
+        onMouseDown={e => e.currentTarget.style.transform = "scale(0.95)"}
+        onMouseUp={e => e.currentTarget.style.transform = "scale(1)"}
+      >Book Now</a>
+    </nav>
+  );
+}
+
+/* ─── HERO PANELS ─── */
+const panels = [
+  {
+    label: "hero photo — ice cream truck exterior",
+    headline: "Summer's Sweetest Stop",
+    sub: "Pull up, treat yourself. Mr. Frosty's brings the creamiest soft serve, boldest Italian ice, and handcrafted milkshakes straight to your neighborhood.",
+    bg: "#0d2240", imgLeft: true,
+    cta: { label: "See the Menu", href: "#menu" },
+    img: "uploads/IMG_7171 2.jpg",
+  },
+  {
+    label: "photo — soft serve swirl close-up",
+    headline: "Perfectly Swirled, Every Time",
+    sub: "Our signature soft serve is churned fresh daily — silky smooth vanilla, rich chocolate, or the classic twist. Dipped or plain, it's always perfect.",
+    bg: "#1a3a6b", imgLeft: false,
+    cta: { label: "See the Menu", href: "#menu" },
+    img: "uploads/icecream.jpg",
+  },
+  {
+    label: "photo — Italian ice & popsicles display",
+    headline: "Cool Flavors for Hot Days",
+    sub: "From bold Italian ice in a dozen flavors to vibrant fruit popsicles — we've got something refreshing for every taste and every age.",
+    bg: "#0057a8", imgLeft: true,
+    cta: { label: "See the Menu", href: "#menu" },
+    img: "uploads/Blue-Raspberry-Italian-Ice.avif",
+  },
+  {
+    label: "photo — Banana Boat dessert",
+    headline: "The Banana Boat Treat",
+    sub: "Our signature banana split served on a real banana — vanilla, chocolate, and strawberry soft serve with toppings, whipped cream, and a cherry on top. The ultimate indulgence.",
+    bg: "#0d2240", imgLeft: false,
+    cta: { label: "See the Menu", href: "#menu" },
+    img: "uploads/bannaboat.webp",
+  },
+];
+
+function HeroSlideshow() {
+  return (
+    <div id="slideshow" style={{ marginTop: 72 }}>
+      {panels.map((panel, i) => {
+        const imgBlock = (
+          <div key="img" style={{ flex: "0 0 50%", minHeight: 400, position: "relative", overflow: "hidden" }}>
+            {panel.img ? (
+              <img src={panel.img} alt={panel.label} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+            ) : (
+              <ImgPlaceholder label={panel.label} width="100%" height="100%" style={{ position: "absolute", inset: 0, height: "100%" }} />
+            )}
+          </div>
+        );
+        const textBlock = (
+          <div key="text" style={{
+            flex: 1,
+            background: panel.bg,
+            display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center",
+            padding: "64px 56px",
+            textAlign: "center",
+          }}>
+            <h2 style={{
+              fontFamily: "var(--font-serif)",
+              fontSize: "clamp(1.6rem, 2.4vw, 2.2rem)",
+              fontWeight: 600, color: "var(--white)",
+              lineHeight: 1.25, marginBottom: 18,
+            }}>{panel.headline}</h2>
+            <p style={{
+              fontSize: 16, fontWeight: 400, lineHeight: 1.75,
+              color: "var(--text-white-soft)",
+              maxWidth: 380, marginBottom: 32,
+            }}>{panel.sub}</p>
+              <a href={panel.cta.href} style={{
+                background: "transparent", color: "var(--white)",
+                border: "1.5px solid rgba(255,255,255,0.75)", borderRadius: 50,
+                padding: "10px 28px", fontFamily: "var(--font)",
+                fontSize: 14, fontWeight: 600, textDecoration: "none",
+                transition: "background 0.2s ease, transform 0.2s ease",
+                display: "inline-block",
+              }}
+                onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.12)"}
+                onMouseLeave={e => e.currentTarget.style.background = "transparent"}
+                onMouseDown={e => e.currentTarget.style.transform = "scale(0.95)"}
+                onMouseUp={e => e.currentTarget.style.transform = "scale(1)"}
+              >{panel.cta.label}</a>
+          </div>
+        );
+        return (
+          <div key={i} style={{ display: "flex", minHeight: 400 }}>
+            {panel.imgLeft ? [imgBlock, textBlock] : [textBlock, imgBlock]}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ─── MENU ─── */
+const menuCategories = [
+  {
+    id: "soft-serve",
+    title: "Soft Serve",
+    icon: "",
+    description: "Freshly churned daily, impossibly smooth — in cone or cup.",
+    items: [
+      { name: "Vanilla Cone" },
+      { name: "Chocolate Cone" },
+      { name: "Twist Cone" },
+    ],
+  },
+  {
+    id: "soft-serve-toppings",
+    title: "Topping Cones",
+    icon: "",
+    description: "Classic soft serve dressed up with your favorite topping.",
+    items: [
+      { name: "Rainbow Sprinkle Cone" },
+      { name: "Chocolate Sprinkle Cone" },
+      { name: "Oreo Cone" },
+      { name: "Peanut Cone" },
+      { name: "Strawberry Eclair Topping Cone" },
+      { name: "Chocolate Dip / Cherry Dip" },
+    ],
+  },
+  {
+    id: "popsicles",
+    title: "Popsicles",
+    icon: "",
+    description: "Vibrant fruit popsicles, frozen to perfection.",
+    items: [
+      { name: "Bomb Pop" },
+      { name: "SpongeBob" },
+      { name: "Spider-Man" },
+      { name: "Snow Cone" },
+      { name: "Sonic the Hedgehog" },
+      { name: "Chocolate Eclair" },
+      { name: "Strawberry Eclair" },
+      { name: "Powerpuff Girls" },
+      { name: "Teenage Mutant Ninja Turtles" },
+      { name: "Space Jam" },
+      { name: "Batman" },
+    ],
+  },
+  {
+    id: "italian-ice",
+    title: "Italian Ice / Gelaties",
+    icon: "",
+    description: "Smooth, bold, refreshingly light.",
+    items: [
+      { name: "Lemon" },
+      { name: "Mango" },
+      { name: "Watermelon" },
+      { name: "Blue Raspberry" },
+      { name: "Cherry" },
+    ],
+  },
+  {
+    id: "sundaes",
+    title: "Sundaes",
+    icon: "",
+    description: "Soft serve sundaes served in a cup — Small, Medium, or Large.",
+    items: [
+      { name: "Chocolate Sundae" },
+      { name: "Chocolate Peanut Sundae" },
+      { name: "Strawberry Sundae" },
+      { name: "Pineapple Sundae" },
+      { name: "Cherry Sundae" },
+      { name: "Caramel Sundae" },
+      { name: "Banana Boat" },
+    ],
+  },
+  {
+    id: "milkshakes",
+    title: "Milkshakes / Floats",
+    icon: "",
+    description: "Hand-spun thick shakes and classic ice cream floats.",
+    items: [
+      { name: "Vanilla" },
+      { name: "Chocolate" },
+      { name: "Strawberry" },
+      { name: "Cookies & Cream" },
+      { name: "Banana" },
+      { name: "Root Beer Float" },
+      { name: "Coke Float" },
+      { name: "Pepsi Float" },
+    ],
+  },
+];
+
+function MenuCard({ item }) {
+  const [hov, setHov] = useState(false);
+  return (
+    <div
+      style={{
+        background: "var(--white)",
+        borderRadius: 12,
+        boxShadow: hov ? "0 4px 16px rgba(0,0,0,0.12), 0 0 0.5px rgba(0,0,0,0.14)" : "var(--card-shadow)",
+        padding: "20px 24px",
+        display: "flex", justifyContent: "space-between", alignItems: "flex-start",
+        transition: "box-shadow 0.2s ease, transform 0.2s ease",
+        transform: hov ? "translateY(-2px)" : "none",
+        cursor: "default",
+      }}
+      onMouseEnter={() => setHov(true)}
+      onMouseLeave={() => setHov(false)}
+    >
+      <div style={{ flex: 1 }}>
+        <p style={{ fontWeight: 700, fontSize: 15, color: "var(--text-black)" }}>{item.name}</p>
+      </div>
+    </div>
+  );
+}
+
+function MenuSection() {
+  const [activeTab, setActiveTab] = useState("soft-serve");
+  const activeCategory = menuCategories.find(c => c.id === activeTab);
+
+  const sectionStyle = {
+    background: "var(--neutral-warm)",
+    padding: "80px 0 96px",
+  };
+  const innerStyle = {
+    maxWidth: 1100, margin: "0 auto", padding: "0 40px",
+  };
+  const tabsStyle = {
+    display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 48,
+    borderBottom: "1px solid rgba(0,0,0,0.1)", paddingBottom: 0,
+  };
+  return (
+    <section id="menu" style={sectionStyle}>
+      <div style={innerStyle}>
+        {/* Header */}
+        <div style={{ marginBottom: 48 }}>
+          <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.12em", color: "var(--green-accent)", textTransform: "uppercase", marginBottom: 12 }}>What We Serve</p>
+          <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "clamp(2rem, 3vw, 2.8rem)", fontWeight: 600, color: "var(--green-starbucks)", lineHeight: 1.2 }}>
+            The Full Menu
+          </h2>
+        </div>
+        {/* Tabs */}
+        <div style={tabsStyle}>
+          {menuCategories.map(cat => {
+            const active = cat.id === activeTab;
+            return (
+              <button key={cat.id} onClick={() => setActiveTab(cat.id)} style={{
+                fontFamily: "var(--font)", fontSize: 14, fontWeight: 600,
+                color: active ? "var(--green-accent)" : "var(--text-black-soft)",
+                background: "none", border: "none",
+                borderBottom: active ? "2.5px solid var(--green-accent)" : "2.5px solid transparent",
+                padding: "12px 20px 14px",
+                cursor: "pointer",
+                letterSpacing: "-0.01em",
+                transition: "color 0.2s, border-color 0.2s",
+                marginBottom: -1,
+              }}
+                onMouseEnter={e => { if (!active) e.currentTarget.style.color = "var(--text-black)"; }}
+                onMouseLeave={e => { if (!active) e.currentTarget.style.color = "var(--text-black-soft)"; }}
+              >
+                {cat.icon} {cat.title}
+              </button>
+            );
+          })}
+        </div>
+        {/* Category description */}
+        <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 32 }}>
+          <p style={{ fontSize: 16, color: "var(--text-black-soft)", fontStyle: "italic" }}>{activeCategory.description}</p>
+        </div>
+        {/* Grid */}
+        <div style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
+          gap: 16,
+        }}>
+          {activeCategory.items.map(item => (
+            <MenuCard key={item.name} item={item} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── FEATURE BAND ─── */
+function FeatureBand() {
+  return (
+    <section style={{
+      background: "var(--green-house)",
+      padding: "80px 40px",
+      display: "flex", gap: 64, alignItems: "center",
+      flexWrap: "wrap",
+    }}>
+      <div style={{ flex: "0 0 420px", maxWidth: "100%" }}>
+        <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.12em", color: "rgba(255,255,255,0.45)", textTransform: "uppercase", marginBottom: 14 }}>About Mr. Frosty's</p>
+        <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "clamp(1.8rem, 2.5vw, 2.4rem)", fontWeight: 600, color: "var(--white)", lineHeight: 1.3, marginBottom: 20 }}>
+          Bringing Joy, One Scoop at a Time
+        </h2>
+        <p style={{ fontSize: 16, color: "var(--text-white-soft)", lineHeight: 1.7, marginBottom: 32 }}>
+          Mr. Frosty's is a family-owned ice cream truck serving neighborhoods, parks, events, and celebrations. We believe everyone deserves a sweet moment — whether it's a birthday party, block party, or just a Tuesday afternoon.
+        </p>
+        <div style={{ display: "flex", gap: 12 }}>
+          <a href="#contact" style={{
+            background: "var(--white)", color: "var(--green-accent)",
+            border: "1px solid var(--white)", borderRadius: 50,
+            padding: "10px 24px", fontFamily: "var(--font)",
+            fontSize: 14, fontWeight: 600, textDecoration: "none",
+            transition: "transform 0.2s ease", display: "inline-block",
+          }}
+            onMouseDown={e => e.currentTarget.style.transform = "scale(0.95)"}
+            onMouseUp={e => e.currentTarget.style.transform = "scale(1)"}
+          >Book an Event</a>
+          <a href="#menu" style={{
+            background: "transparent", color: "var(--white)",
+            border: "1px solid rgba(255,255,255,0.5)", borderRadius: 50,
+            padding: "10px 24px", fontFamily: "var(--font)",
+            fontSize: 14, fontWeight: 600, textDecoration: "none",
+            transition: "transform 0.2s ease", display: "inline-block",
+          }}
+            onMouseDown={e => e.currentTarget.style.transform = "scale(0.95)"}
+            onMouseUp={e => e.currentTarget.style.transform = "scale(1)"}
+          >View Menu</a>
+        </div>
+      </div>
+      <div style={{ flex: 1, minWidth: 260, height: 320, borderRadius: 12, overflow: "hidden" }}>
+        <ImgPlaceholder label="photo — Mr. Frosty's truck at an event" width="100%" height="100%" />
+      </div>
+    </section>
+  );
+}
+
+/* ─── CONTACT ─── */
+function Contact() {
+  const [formState, setFormState] = useState({ name: "", email: "", phone: "", event: "", date: "", guests: "", location: "", message: "" });
+  const [submitted, setSubmitted] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+
+  const locationSuggestions = ["Lancaster, PA", "Philadelphia, PA", "Pittsburgh, PA"];
+  const filteredLocations = formState.location
+    ? locationSuggestions.filter(loc => loc.toLowerCase().includes(formState.location.toLowerCase()))
+    : [];
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (formState.guests && (parseInt(formState.guests) <= 0 || isNaN(parseInt(formState.guests)))) {
+      setFormState(s => ({ ...s, guestsError: true }));
+      return;
+    }
+    const subject = encodeURIComponent(`Mr. Frosty's Booking Request — ${formState.event || 'Event'} on ${formState.date || 'TBD'}`);
+    const body = encodeURIComponent(
+`BOOKING REQUEST — MR. FROSTY'S ICE CREAM TRUCK
+================================================
+
+CONTACT INFORMATION
+--------------------
+Name:        ${formState.name}
+Email:       ${formState.email}
+Phone:       ${formState.phone || 'Not provided'}
+
+EVENT DETAILS
+-------------
+Event Type:  ${formState.event || 'Not specified'}
+Date:        ${formState.date || 'Not specified'}
+Guests:      ${formState.guests || 'Not specified'}
+
+ADDITIONAL INFORMATION
+----------------------
+${formState.message || 'No additional details provided.'}
+
+================================================
+Sent from mrfrostys.com booking form`
+    );
+    window.location.href = `mailto:mohsinaltufayli@howardhanna.org?subject=${subject}&body=${body}`;
+    setSubmitted(true);
+  };
+
+  const inputStyle = {
+    width: "100%",
+    border: "1px solid rgba(0,0,0,0.18)",
+    borderRadius: 8, padding: "12px 14px",
+    fontFamily: "var(--font)", fontSize: 15,
+    color: "var(--text-black)",
+    background: "var(--white)",
+    outline: "none",
+    transition: "border-color 0.2s",
+    letterSpacing: "-0.01em",
+  };
+  const labelStyle = {
+    display: "block", fontSize: 12, fontWeight: 700,
+    color: "var(--text-black-soft)", marginBottom: 6,
+    letterSpacing: "0.04em", textTransform: "uppercase",
+  };
+
+  return (
+    <section id="contact" style={{ background: "var(--ceramic)", padding: "80px 40px 96px" }}>
+      <div style={{ maxWidth: 900, margin: "0 auto" }}>
+        <div style={{ textAlign: "center", marginBottom: 56 }}>
+          <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.12em", color: "var(--green-accent)", textTransform: "uppercase", marginBottom: 12 }}>Get in Touch</p>
+          <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "clamp(2rem, 3vw, 2.8rem)", fontWeight: 600, color: "var(--green-starbucks)", lineHeight: 1.2, marginBottom: 16 }}>
+            Book Mr. Frosty's for Your Event
+          </h2>
+          <p style={{ fontSize: 16, color: "var(--text-black-soft)", maxWidth: 520, margin: "0 auto", lineHeight: 1.65 }}>
+            Available for birthdays, block parties, corporate events, school functions, and more. Reach out and we'll bring the sweet!
+          </p>
+        </div>
+
+        {/* Quick contact links */}
+        <div style={{ display: "flex", gap: 16, justifyContent: "center", marginBottom: 56, flexWrap: "wrap" }}>
+          <a href="tel:+17176155712" style={{
+            display: "flex", alignItems: "center", gap: 10,
+            background: "var(--white)", borderRadius: 50,
+            padding: "12px 28px", textDecoration: "none",
+            boxShadow: "var(--card-shadow)",
+            fontFamily: "var(--font)", fontWeight: 600, fontSize: 15,
+            color: "var(--green-starbucks)",
+            border: "1px solid rgba(0,0,0,0.08)",
+            transition: "transform 0.2s ease, box-shadow 0.2s ease",
+          }}
+            onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.boxShadow = "0 4px 16px rgba(0,0,0,0.12)"; }}
+            onMouseLeave={e => { e.currentTarget.style.transform = "none"; e.currentTarget.style.boxShadow = "var(--card-shadow)"; }}
+          >
+            <span style={{ fontSize: 18 }}>📞</span>
+            <span>Call Us</span>
+            <span style={{ fontSize: 12, color: "var(--text-black-soft)", fontWeight: 400 }}></span>
+          </a>
+          <a href="mailto:mohsinaltufayli@howardhanna.org" style={{
+            display: "flex", alignItems: "center", gap: 10,
+            background: "var(--green-accent)", borderRadius: 50,
+            padding: "12px 28px", textDecoration: "none",
+            fontFamily: "var(--font)", fontWeight: 600, fontSize: 15,
+            color: "var(--white)",
+            transition: "transform 0.2s ease",
+          }}
+            onMouseEnter={e => e.currentTarget.style.transform = "translateY(-2px)"}
+            onMouseLeave={e => e.currentTarget.style.transform = "none"}
+            onMouseDown={e => e.currentTarget.style.transform = "scale(0.95)"}
+            onMouseUp={e => e.currentTarget.style.transform = "none"}
+          >
+            <span style={{ fontSize: 18 }}>✉️</span>
+            <span>Email Us</span>
+            <span style={{ fontSize: 12, color: "rgba(255,255,255,0.7)", fontWeight: 400 }}></span>
+          </a>
+        </div>
+
+        {/* Form */}
+        <div style={{
+          background: "var(--white)", borderRadius: 16,
+          padding: 40, boxShadow: "var(--card-shadow)",
+        }}>
+          {submitted ? (
+            <div style={{ textAlign: "center", padding: "40px 0" }}>
+              <div style={{ fontSize: 48, marginBottom: 16 }}>🎉</div>
+              <h3 style={{ fontFamily: "var(--font-serif)", fontSize: 24, color: "var(--green-starbucks)", marginBottom: 12 }}>Request Received!</h3>
+              <p style={{ color: "var(--text-black-soft)", fontSize: 15, lineHeight: 1.6 }}>
+                Thanks for reaching out! We'll get back to you within 24 hours to confirm your booking details.
+              </p>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit}>
+              <h3 style={{ fontFamily: "var(--font)", fontWeight: 700, fontSize: 18, color: "var(--text-black)", marginBottom: 28 }}>Booking Request</h3>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, marginBottom: 20 }}>
+                <div>
+                  <label style={labelStyle}>Your Name</label>
+                  <input style={inputStyle} type="text" placeholder="Jane Smith" value={formState.name}
+                    onChange={e => setFormState(s => ({ ...s, name: e.target.value }))}
+                    onFocus={e => e.target.style.borderColor = "var(--green-accent)"}
+                    onBlur={e => e.target.style.borderColor = "rgba(0,0,0,0.18)"}
+                    required />
+                </div>
+                <div>
+                  <label style={labelStyle}>Email</label>
+                  <input style={inputStyle} type="email" placeholder="jane@example.com" value={formState.email}
+                    onChange={e => setFormState(s => ({ ...s, email: e.target.value }))}
+                    onFocus={e => e.target.style.borderColor = "var(--green-accent)"}
+                    onBlur={e => e.target.style.borderColor = "rgba(0,0,0,0.18)"}
+                    required />
+                </div>
+                <div>
+                  <label style={labelStyle}>Phone</label>
+                  <input style={inputStyle} type="tel" placeholder="(555) 000-0000" value={formState.phone}
+                    onChange={e => setFormState(s => ({ ...s, phone: e.target.value }))}
+                    onFocus={e => e.target.style.borderColor = "var(--green-accent)"}
+                    onBlur={e => e.target.style.borderColor = "rgba(0,0,0,0.18)"}
+                  />
+                </div>
+                <div>
+                  <label style={labelStyle}>Event Date</label>
+                  <input style={inputStyle} type="date" value={formState.date}
+                    onChange={e => setFormState(s => ({ ...s, date: e.target.value }))}
+                    onFocus={e => e.target.style.borderColor = "var(--green-accent)"}
+                    onBlur={e => e.target.style.borderColor = "rgba(0,0,0,0.18)"}
+                  />
+                </div>
+              </div>
+              <div style={{ marginBottom: 20 }}>
+                <label style={labelStyle}>Approximate Number of People</label>
+                <input style={inputStyle} type="number" min="1" placeholder="e.g. 50"
+                  value={formState.guests || ""}
+                  onChange={e => {
+                    const val = e.target.value;
+                    setFormState(s => ({ ...s, guests: val, guestsError: val !== "" && (parseInt(val) <= 0 || isNaN(parseInt(val))) }));
+                  }}
+                  onFocus={e => e.target.style.borderColor = "var(--green-accent)"}
+                  onBlur={e => e.target.style.borderColor = formState.guestsError ? "#c82014" : "rgba(0,0,0,0.18)"}
+                />
+                {formState.guestsError && (
+                  <p style={{ fontSize: 12, color: "#c82014", marginTop: 5, fontWeight: 600 }}>Please enter a valid number of guests (must be 1 or more).</p>
+                )}
+              </div>
+              <div style={{ marginBottom: 20 }}>
+                <label style={labelStyle}>Type of Event</label>
+                <select style={{ ...inputStyle, cursor: "pointer" }}
+                  value={formState.event}
+                  onChange={e => setFormState(s => ({ ...s, event: e.target.value }))}
+                  onFocus={e => e.target.style.borderColor = "var(--green-accent)"}
+                  onBlur={e => e.target.style.borderColor = "rgba(0,0,0,0.18)"}
+                >
+                  <option value="">Select event type…</option>
+                  <option>Birthday Party</option>
+                  <option>Block Party</option>
+                  <option>Corporate Event</option>
+                  <option>School / Community Event</option>
+                  <option>Wedding / Celebration</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div style={{ marginBottom: 20 }}>
+                <label style={labelStyle}>Event Location</label>
+                <div style={{ position: "relative" }}>
+                  <input style={inputStyle} type="text" placeholder="e.g. Lancaster, PA"
+                    value={formState.location || ""}
+                    onChange={e => setFormState(s => ({ ...s, location: e.target.value }))}
+                    onFocus={() => setShowSuggestions(true)}
+                    onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
+                  />
+                  {showSuggestions && filteredLocations.length > 0 && (
+                    <div style={{
+                      position: "absolute", top: "100%", left: 0, right: 0,
+                      background: "var(--white)", borderRadius: "0 0 8px 8px",
+                      boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+                      zIndex: 10, maxHeight: 150, overflowY: "auto",
+                    }}>
+                      {filteredLocations.map((loc, i) => (
+                        <button key={i} type="button"
+                          onClick={() => {
+                            setFormState(s => ({ ...s, location: loc }));
+                            setShowSuggestions(false);
+                          }}
+                          style={{
+                            display: "block", width: "100%", padding: "12px 14px",
+                            border: "none", background: "transparent", textAlign: "left",
+                            cursor: "pointer", fontSize: 14, color: "var(--text-black)",
+                            borderBottom: i < filteredLocations.length - 1 ? "1px solid rgba(0,0,0,0.08)" : "none",
+                            fontFamily: "var(--font)", letterSpacing: "-0.01em",
+                          }}
+                          onMouseEnter={e => e.currentTarget.style.background = "rgba(0,113,206,0.06)"}
+                          onMouseLeave={e => e.currentTarget.style.background = "transparent"}
+                        >{loc}</button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div style={{ marginBottom: 20 }}>
+                <label style={labelStyle}>Message</label>
+                <textarea style={{ ...inputStyle, minHeight: 100, resize: "vertical" }}
+                  placeholder="Tell us about your event — expected guests, location, anything else we should know!"
+                  value={formState.message}
+                  onChange={e => setFormState(s => ({ ...s, message: e.target.value }))}
+                  onFocus={e => e.target.style.borderColor = "var(--green-accent)"}
+                  onBlur={e => e.target.style.borderColor = "rgba(0,0,0,0.18)"}
+                />
+              </div>
+              <button type="submit" style={{
+                background: "var(--green-accent)", color: "var(--white)",
+                border: "none", borderRadius: 50, padding: "13px 36px",
+                fontFamily: "var(--font)", fontSize: 15, fontWeight: 600,
+                cursor: "pointer", letterSpacing: "-0.01em",
+                transition: "transform 0.2s ease",
+                display: "block", width: "100%",
+              }}
+                onMouseDown={e => e.currentTarget.style.transform = "scale(0.98)"}
+                onMouseUp={e => e.currentTarget.style.transform = "scale(1)"}
+              >Submit Booking Request</button>
+            </form>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── FOOTER ─── */
+function Footer() {
+  return (
+    <footer style={{
+      background: "var(--green-house)", padding: "48px 40px 32px",
+      display: "flex", flexWrap: "wrap", gap: 32,
+      justifyContent: "space-between", alignItems: "flex-start",
+    }}>
+      <div>
+        <p style={{ fontFamily: "var(--font)", fontWeight: 800, fontSize: 20, color: "var(--white)", letterSpacing: "-0.03em", marginBottom: 8 }}>Mr. Frosty's ❄</p>
+        <p style={{ fontSize: 13, color: "var(--text-white-soft)", lineHeight: 1.6, maxWidth: 260 }}>Serving smiles and soft serve since day one. Your neighborhood's sweetest stop.</p>
+      </div>
+      <div style={{ display: "flex", gap: 48, flexWrap: "wrap" }}>
+        <div>
+          <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", color: "rgba(255,255,255,0.4)", textTransform: "uppercase", marginBottom: 12 }}>Menu</p>
+          {["Soft Serve", "Popsicles", "Italian Ice", "Milkshakes"].map(l => (
+            <p key={l} style={{ marginBottom: 8 }}>
+              <a href="#menu" style={{ fontSize: 14, color: "var(--text-white-soft)", textDecoration: "none" }}
+                onMouseEnter={e => e.target.style.color = "var(--white)"}
+                onMouseLeave={e => e.target.style.color = "var(--text-white-soft)"}
+              >{l}</a>
+            </p>
+          ))}
+        </div>
+        <div>
+          <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", color: "rgba(255,255,255,0.4)", textTransform: "uppercase", marginBottom: 12 }}>Contact</p>
+          <p style={{ marginBottom: 8 }}><a href="tel:+17176155712" style={{ fontSize: 14, color: "var(--text-white-soft)", textDecoration: "none" }}>📞 Call Us</a></p>
+          <p style={{ marginBottom: 8 }}><a href="mailto:mohsinaltufayli288@gmail.com" style={{ fontSize: 14, color: "var(--text-white-soft)", textDecoration: "none" }}>✉ Email Us</a></p>
+          <p style={{ marginBottom: 8 }}><a href="#contact" style={{ fontSize: 14, color: "var(--text-white-soft)", textDecoration: "none" }}>📋 Book Now</a></p>
+        </div>
+      </div>
+      <div style={{ width: "100%", borderTop: "1px solid rgba(255,255,255,0.1)", paddingTop: 24, marginTop: 8 }}>
+        <p style={{ fontSize: 12, color: "rgba(255,255,255,0.3)" }}>© 2025 Mr. Frosty's Ice Cream Truck. All rights reserved.</p>
+      </div>
+    </footer>
+  );
+}
+
+/* ─── APP ─── */
+function App() {
+  return (
+    <>
+      <Nav />
+      <HeroSlideshow />
+      <MenuSection />
+      <Contact />
+      <Footer />
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
